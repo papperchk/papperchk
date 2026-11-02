@@ -1,0 +1,11 @@
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Temporary scratch and cache files
+scratch
+*.tmp
+*.log
+
+# Vercel project directory
+.vercel
