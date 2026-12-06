@@ -1,8 +1,9 @@
-/* Shared E-Commerce Cart, Checkout, Callback & PDP Engine for papperchk */
+/* Shared E-Commerce Cart, Checkout, Shipping Estimator, Callback & PDP Engine for papperchk */
 (function () {
   const CFG = window.PAPPERCHK_CONFIG || {};
   const PRODUCTS = window.PAPPERCHK_PRODUCTS || {};
   const CART_KEY = "papperchk_cart_v1";
+  const PIN_KEY = "papperchk_pin_v1";
   const ORDERS_KEY = "papperchk_orders_v1";
   const CALLBACKS_KEY = "papperchk_callbacks_v1";
 
@@ -30,6 +31,62 @@
     } catch (_) {
       return false;
     }
+  }
+
+  /* ===== SHIPPING & DELIVERY ESTIMATOR (ORIGIN: MUMBAI GHATKOPAR - 400086) ===== */
+  function estimateDeliveryFromGhatkopar(rawPin, units = 1) {
+    const pin = String(rawPin || "").trim();
+    if (!/^[1-8][0-9]{5}$/.test(pin)) {
+      return { valid: false, error: "Please enter a valid 6-digit Indian PIN code (e.g. 400086, 110001, 560001)." };
+    }
+    const prefix3 = parseInt(pin.slice(0, 3), 10);
+    const prefix2 = parseInt(pin.slice(0, 2), 10);
+    const n = Math.max(1, parseInt(units, 10) || 1);
+
+    let zone = "Rest of India";
+    let eta = "5 – 7 days (Orders take up to 7 days max)";
+    let baseFee = 120;
+    let freeThreshold = 4; // Free shipping for 4+ planners outside Maharashtra
+
+    if (prefix3 === 400 || prefix3 === 401 || prefix3 === 410) {
+      zone = "Mumbai, Thane & Navi Mumbai (Local Dispatch — Ghatkopar)";
+      eta = "2 – 4 days (Orders take up to 7 days max)";
+      baseFee = 50;
+      freeThreshold = 2;
+    } else if (prefix2 >= 40 && prefix2 <= 44) {
+      zone = "Maharashtra & Goa (Regional Express from Ghatkopar)";
+      eta = "3 – 5 days (Orders take up to 7 days max)";
+      baseFee = 80;
+      freeThreshold = 3;
+    } else if ([110, 122, 201, 560, 500, 600, 700, 380, 302].includes(prefix3)) {
+      zone = "Metro Air Express (Dispatched from Mumbai Ghatkopar)";
+      eta = "4 – 6 days (Orders take up to 7 days max)";
+      baseFee = 99;
+      freeThreshold = 3;
+    } else if (prefix2 >= 36 && prefix2 <= 39) {
+      zone = "West India Express (Gujarat · Dispatched from Ghatkopar)";
+      eta = "3 – 6 days (Orders take up to 7 days max)";
+      baseFee = 85;
+      freeThreshold = 3;
+    }
+
+    const shippingFee = n >= freeThreshold ? 0 : baseFee;
+    return {
+      valid: true,
+      pin,
+      zone,
+      eta,
+      shippingFee,
+      freeThreshold,
+      origin: "Mumbai, Ghatkopar (400086)"
+    };
+  }
+
+  function getSavedPin() {
+    try { return localStorage.getItem(PIN_KEY) || ""; } catch (_) { return ""; }
+  }
+  function savePin(pin) {
+    try { localStorage.setItem(PIN_KEY, pin); } catch (_) {}
   }
 
   /* ===== CART STATE ===== */
@@ -82,7 +139,7 @@
     saveCart();
   }
 
-  function getTotals() {
+  function getTotals(pinCode) {
     let units = 0, mrpTotal = 0, subtotal = 0;
     cart.forEach(item => {
       const p = PRODUCTS[item.id];
@@ -91,7 +148,11 @@
       mrpTotal += p.mrp * item.qty;
       subtotal += p.price * item.qty;
     });
-    return { units, mrpTotal, subtotal, savings: mrpTotal - subtotal };
+    const pinToUse = pinCode || getSavedPin();
+    const delInfo = estimateDeliveryFromGhatkopar(pinToUse, units);
+    const shippingFee = delInfo.valid ? delInfo.shippingFee : null;
+    const grandTotal = subtotal + (shippingFee || 0);
+    return { units, mrpTotal, subtotal, savings: mrpTotal - subtotal, delInfo, shippingFee, grandTotal };
   }
 
   /* ===== INJECT SHARED CART DRAWER, CHECKOUT MODAL, CALLBACK MODAL & TOAST ===== */
@@ -117,7 +178,7 @@
           <div class="cart-foot" id="pcCartFoot" hidden>
             <div class="cart-sum-row"><span>Total MRP</span><span id="pcCartMrp">₹0</span></div>
             <div class="cart-sum-row save"><span>10% Launch Discount Savings</span><span id="pcCartSave">-₹0</span></div>
-            <div class="cart-sum-row"><span>Pan-India Shipping</span><span>FREE</span></div>
+            <div class="cart-sum-row"><span>Shipping from Mumbai Ghatkopar</span><span id="pcCartShip">Calculated at checkout</span></div>
             <div class="cart-sum-row total"><span>Total Payable</span><span id="pcCartTotal">₹0</span></div>
             <button type="button" class="btn btn-solid full" id="pcProceedCheckout">Proceed to Checkout</button>
             <button type="button" class="btn btn-line btn-sm full" id="pcBulkFromCart" style="margin-top:2px;">Ordering 50+ or need logo customisation? Request call back</button>
@@ -125,7 +186,7 @@
         </aside>
       </div>
 
-      <!-- CHECKOUT MODAL (DELIVERY ADDRESS + PAYMENT) -->
+      <!-- CHECKOUT MODAL (DELIVERY ADDRESS + PIN ESTIMATOR + PAYMENT) -->
       <div class="ecom-backdrop" id="pcChkBackdrop" aria-hidden="true">
         <div class="ecom-modal" role="dialog" aria-modal="true" aria-labelledby="pcChkTitle">
           <div class="ecom-modal-head">
@@ -136,7 +197,7 @@
           <div class="chk-body" id="pcChkBody">
             <form class="chk-form" id="pcChkForm" novalidate>
               <div>
-                <p class="chk-section-title">1. Contact &amp; Delivery Address</p>
+                <p class="chk-section-title">1. Contact &amp; Delivery Address (Ships from Mumbai, Ghatkopar)</p>
                 <div class="chk-row-2">
                   <label class="field"><span>Full Name *</span><input name="fullName" required placeholder="e.g. Aarav Mehta" autocomplete="name"></label>
                   <label class="field"><span>Mobile Number *</span><input name="phone" type="tel" required placeholder="10-digit mobile" autocomplete="tel"></label>
@@ -147,7 +208,10 @@
               <label class="field"><span>Landmark / Area (Optional)</span><input name="addressLine2" placeholder="Near metro, sector, business park"></label>
               <div class="chk-row-2">
                 <label class="field"><span>City *</span><input name="city" required placeholder="Mumbai"></label>
-                <label class="field"><span>PIN Code *</span><input name="pincode" required maxlength="6" pattern="[0-9]{6}" placeholder="400001" inputmode="numeric"></label>
+                <label class="field"><span>Delivery PIN Code *</span><input name="pincode" id="pcChkPin" required maxlength="6" pattern="[0-9]{6}" placeholder="400086" inputmode="numeric"></label>
+              </div>
+              <div class="pin-result ok" id="pcChkPinEstimate" style="font-size:12px;">
+                Dispatched from Mumbai (Ghatkopar) · Enter your 6-digit PIN above to see delivery fee &amp; ETA (orders take up to 7 days).
               </div>
               <label class="field"><span>State *</span>
                 <select name="state" required>
@@ -175,7 +239,7 @@
 
               <p id="pcChkErr" style="color:#a2513d;font-size:13px;font-weight:600;display:none;"></p>
               <button type="submit" class="btn btn-solid full" id="pcPlaceOrderBtn">Place Order</button>
-              <p class="tiny" style="margin-top:-4px;text-align:center;">256-bit SSL secured checkout · Free insured shipping across India</p>
+              <p class="tiny" style="margin-top:-4px;text-align:center;">Dispatched from Mumbai (Ghatkopar) · Delivery takes up to 7 days</p>
             </form>
 
             <aside class="chk-summary">
@@ -183,7 +247,7 @@
               <div class="chk-sum-items" id="pcChkItems"></div>
               <div class="cart-sum-row"><span>Total MRP</span><span id="pcChkMrp">₹0</span></div>
               <div class="cart-sum-row save"><span>Discount (MRP ₹2,000 → ₹1,800)</span><span id="pcChkSave">-₹0</span></div>
-              <div class="cart-sum-row"><span>Delivery</span><span>FREE</span></div>
+              <div class="cart-sum-row"><span>Delivery (from Ghatkopar)</span><span id="pcChkShip">Enter PIN</span></div>
               <div class="cart-sum-row total"><span>Grand Total</span><span id="pcChkTotal">₹0</span></div>
             </aside>
           </div>
@@ -192,7 +256,7 @@
             <div class="receipt-badge">✓</div>
             <p class="kicker">Order Confirmed · <span id="pcOrdRef"></span></p>
             <h2 style="font-family:var(--serif);font-size:34px;">Thank you, <em id="pcOrdName"></em>!</h2>
-            <p style="max-width:48ch;color:#4a4540;">Your order has been received and logged with our dispatch desk. We will share your tracking link on WhatsApp and email shortly.</p>
+            <p style="max-width:48ch;color:#4a4540;">Your order is queued for dispatch from Mumbai (Ghatkopar). Delivery takes up to 7 days across India.</p>
             <div class="receipt-box" id="pcOrdSummaryBox"></div>
             <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px;">
               <a href="#" id="pcOrdWaLink" target="_blank" rel="noopener" class="btn btn-solid btn-sm">Confirm on WhatsApp</a>
@@ -279,8 +343,12 @@
 
     $("#pcCartMrp").textContent = fmt(totals.mrpTotal);
     $("#pcCartSave").textContent = "-" + fmt(totals.savings);
-    $("#pcCartTotal").textContent = fmt(totals.subtotal);
-    $("#pcPlaceOrderBtn").textContent = `Place Order · ${fmt(totals.subtotal)}`;
+    if (totals.delInfo.valid) {
+      $("#pcCartShip").textContent = totals.shippingFee === 0 ? `FREE (${totals.delInfo.pin})` : `${fmt(totals.shippingFee)} (${totals.delInfo.pin})`;
+    } else {
+      $("#pcCartShip").textContent = "Calculated by PIN";
+    }
+    $("#pcCartTotal").textContent = fmt(totals.grandTotal);
   }
 
   let toastTimer;
@@ -343,19 +411,46 @@
     }
   }
 
+  function refreshCheckoutPinTotals(pinVal) {
+    const totals = getTotals(pinVal);
+    $("#pcChkMrp").textContent = fmt(totals.mrpTotal);
+    $("#pcChkSave").textContent = "-" + fmt(totals.savings);
+    const estBox = $("#pcChkPinEstimate");
+    if (totals.delInfo.valid) {
+      savePin(totals.delInfo.pin);
+      const feeStr = totals.shippingFee === 0 ? "FREE" : fmt(totals.shippingFee);
+      $("#pcChkShip").textContent = feeStr;
+      $("#pcChkTotal").textContent = fmt(totals.grandTotal);
+      $("#pcPlaceOrderBtn").textContent = `Confirm & Pay · ${fmt(totals.grandTotal)}`;
+      if (estBox) {
+        estBox.className = "pin-result ok";
+        estBox.innerHTML = `<strong>${totals.delInfo.zone}</strong><br>Delivery from Mumbai (Ghatkopar): <b>${feeStr}</b> · Estimated arrival: <b>${totals.delInfo.eta}</b>`;
+      }
+    } else {
+      $("#pcChkShip").textContent = "Enter 6-digit PIN";
+      $("#pcChkTotal").textContent = fmt(totals.subtotal);
+      $("#pcPlaceOrderBtn").textContent = `Confirm & Pay · ${fmt(totals.subtotal)}`;
+      if (estBox) {
+        estBox.className = "pin-result";
+        estBox.innerHTML = `Dispatched from <b>Mumbai, Ghatkopar (400086)</b> · Orders take up to <b>7 days</b>. Enter 6-digit PIN for shipping quote.`;
+      }
+    }
+  }
+
   function openCheckout() {
     closeCartDrawer();
-    const totals = getTotals();
+    const savedPin = getSavedPin();
+    const totals = getTotals(savedPin);
     if (!totals.units) return openCartDrawer();
 
     $("#pcChkItems").innerHTML = cart.map(i => {
       const p = PRODUCTS[i.id];
       return `<div class="chk-sum-item"><span>${p.name} × ${i.qty}</span><b>${fmt(p.price * i.qty)}</b></div>`;
     }).join("");
-    $("#pcChkMrp").textContent = fmt(totals.mrpTotal);
-    $("#pcChkSave").textContent = "-" + fmt(totals.savings);
-    $("#pcChkTotal").textContent = fmt(totals.subtotal);
-    $("#pcPlaceOrderBtn").textContent = `Confirm & Pay · ${fmt(totals.subtotal)}`;
+
+    const pinInput = $("#pcChkPin");
+    if (pinInput && savedPin) pinInput.value = savedPin;
+    refreshCheckoutPinTotals(pinInput ? pinInput.value : savedPin);
 
     $("#pcChkBody").hidden = false;
     $("#pcOrderReceipt").hidden = true;
@@ -366,7 +461,7 @@
     b.classList.add("open");
     b.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
-    trackEvent("begin_checkout", { currency: "INR", value: totals.subtotal });
+    trackEvent("begin_checkout", { currency: "INR", value: totals.grandTotal });
   }
 
   function closeCheckout() {
@@ -402,7 +497,6 @@
 
   /* ===== GLOBAL EVENT WIRING ===== */
   function bindShellEvents() {
-    // Open Cart buttons
     document.addEventListener("click", (e) => {
       const cartBtn = e.target.closest("[data-open-cart]");
       if (cartBtn) { e.preventDefault(); openCartDrawer(); return; }
@@ -416,6 +510,10 @@
         if (sel && sel.value === "50+") {
           const p = PRODUCTS[pid];
           openCallbackModal("Bulk Order Enquiry (50+ Units)", `Interested in bulk order (above 50 units) of ${p ? p.name : pid}.`);
+          return;
+        }
+        if (sel && sel.value === "10+") {
+          window.location.href = PRODUCTS[pid] ? PRODUCTS[pid].slug : "universal-planner.html";
           return;
         }
         const qty = sel ? parseInt(sel.value, 10) : (parseInt(addBtn.dataset.qty, 10) || 1);
@@ -443,14 +541,51 @@
       }
     });
 
-    // Homepage card qty dropdown: immediately prompt bulk modal if 50+ chosen
+    // Homepage card qty dropdown: handle 1..10, 10+, and 50+ (disable add to cart & show request callback)
     document.addEventListener("change", (e) => {
-      if (e.target.classList.contains("card-qty-select") && e.target.value === "50+") {
-        const pid = e.target.dataset.productId;
-        const p = PRODUCTS[pid];
-        openCallbackModal("Bulk Order Enquiry (50+ Units)", `Requesting bulk quote for 50+ units of ${p ? p.name : pid}.`);
+      if (!e.target.classList.contains("card-qty-select")) return;
+      const sel = e.target;
+      const pid = sel.dataset.productId;
+      const card = sel.closest(".prod");
+      const p = PRODUCTS[pid];
+      const addBtn = card ? card.querySelector("[data-add-cart]") : null;
+      let cbBtn = card ? card.querySelector(".card-cb-btn") : null;
+
+      if (sel.value === "50+") {
+        if (addBtn) {
+          addBtn.disabled = true;
+          addBtn.classList.add("is-disabled");
+          addBtn.textContent = "Add to cart (50+ only)";
+        }
+        if (card && !cbBtn) {
+          cbBtn = document.createElement("button");
+          cbBtn.type = "button";
+          cbBtn.className = "btn btn-solid btn-sm card-cb-btn";
+          cbBtn.style.marginTop = "8px";
+          cbBtn.style.width = "100%";
+          cbBtn.textContent = "Request call back (Above 50)";
+          cbBtn.addEventListener("click", () => {
+            openCallbackModal("Bulk Order Enquiry (50+ Units)", `Requesting bulk quote for above 50 units of ${p ? p.name : pid}.`);
+          });
+          card.querySelector(".prod-actions").after(cbBtn);
+        } else if (cbBtn) {
+          cbBtn.hidden = false;
+        }
+        openCallbackModal("Bulk Order Enquiry (50+ Units)", `Requesting bulk quote for above 50 units of ${p ? p.name : pid}.`);
+      } else {
+        if (addBtn) {
+          addBtn.disabled = false;
+          addBtn.classList.remove("is-disabled");
+          addBtn.textContent = sel.value === "10+" ? "Choose 10+ on detail" : "Add to cart";
+        }
+        if (cbBtn) cbBtn.hidden = true;
       }
     });
+
+    const chkPinInput = $("#pcChkPin");
+    if (chkPinInput) {
+      chkPinInput.addEventListener("input", () => refreshCheckoutPinTotals(chkPinInput.value));
+    }
 
     $("#pcToastCartBtn").addEventListener("click", openCartDrawer);
     $("#pcCartClose").addEventListener("click", closeCartDrawer);
@@ -490,8 +625,8 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((data.email || "").trim())) {
         errEl.textContent = "Please enter a valid email address."; errEl.style.display = "block"; return;
       }
-      if (!data.addressLine1?.trim() || !data.city?.trim() || !data.state?.trim() || !/^\d{6}$/.test((data.pincode || "").trim())) {
-        errEl.textContent = "Please complete your full delivery address and 6-digit PIN code."; errEl.style.display = "block"; return;
+      if (!data.addressLine1?.trim() || !data.city?.trim() || !data.state?.trim() || !/^[1-8][0-9]{5}$/.test((data.pincode || "").trim())) {
+        errEl.textContent = "Please complete your full delivery address and valid 6-digit Indian PIN code."; errEl.style.display = "block"; return;
       }
       if (selectedPayment === "UPI" && !(data.upiId || "").includes("@")) {
         errEl.textContent = "Please enter a valid UPI ID (example: name@okaxis)."; errEl.style.display = "block"; return;
@@ -508,45 +643,47 @@
       submitBtn.classList.add("loading");
       submitBtn.textContent = "Confirming Order…";
 
-      const totals = getTotals();
+      const totals = getTotals(data.pincode.trim());
       const ordRef = "ORD-" + Date.now().toString(36).toUpperCase().slice(-6);
       const itemLines = cart.map(i => `${PRODUCTS[i.id].name} × ${i.qty} (${fmt(PRODUCTS[i.id].price * i.qty)})`).join("; ");
       const fullAddress = `${data.addressLine1.trim()}${data.addressLine2 ? ", " + data.addressLine2.trim() : ""}, ${data.city.trim()}, ${data.state.trim()} - ${data.pincode.trim()}`;
+      const shipLabel = totals.shippingFee === 0 ? "FREE" : fmt(totals.shippingFee);
 
       const payload = {
         ref: ordRef,
         submittedAt: new Date().toISOString(),
         name: data.fullName.trim(),
-        company: `${data.city.trim()}, ${data.state.trim()}`,
+        company: `${data.city.trim()}, ${data.state.trim()} (${data.pincode.trim()})`,
         email: data.email.trim(),
         phone: data.phone.trim(),
         interest: `Online Order — ${selectedPayment}`,
         product: itemLines,
         quantity: totals.units,
-        message: `Total Paid/Payable: ${fmt(totals.subtotal)} (Saved ${fmt(totals.savings)}) | Delivery: ${fullAddress} | Payment: ${selectedPayment}`,
+        message: `Total: ${fmt(totals.grandTotal)} (Items ${fmt(totals.subtotal)} + Shipping ${shipLabel} from Ghatkopar | Saved ${fmt(totals.savings)}) | ETA: ${totals.delInfo.eta} | Delivery: ${fullAddress} | Payment: ${selectedPayment}`,
         entryPoint: "ecommerce_checkout",
         page: location.href
       };
 
       try {
         const orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
-        orders.push({ ...payload, items: cart, total: totals.subtotal, address: fullAddress });
+        orders.push({ ...payload, items: cart, total: totals.grandTotal, shipping: totals.shippingFee, address: fullAddress });
         localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
       } catch (_) {}
 
       await sendToSheet(payload);
-      trackEvent("purchase", { transaction_id: ordRef, value: totals.subtotal, currency: "INR" });
+      trackEvent("purchase", { transaction_id: ordRef, value: totals.grandTotal, currency: "INR" });
 
       $("#pcOrdRef").textContent = ordRef;
       $("#pcOrdName").textContent = data.fullName.trim().split(" ")[0];
       $("#pcOrdSummaryBox").innerHTML = `
         <strong>Items Ordered:</strong> ${itemLines}<br>
-        <strong>Total Amount:</strong> ${fmt(totals.subtotal)} <span style="color:#2f5425;">(Saved ${fmt(totals.savings)})</span><br>
+        <strong>Shipping (from Mumbai Ghatkopar):</strong> ${shipLabel} (${totals.delInfo.eta})<br>
+        <strong>Grand Total:</strong> ${fmt(totals.grandTotal)} <span style="color:#2f5425;">(Saved ${fmt(totals.savings)})</span><br>
         <strong>Payment Method:</strong> ${selectedPayment}<br>
         <strong>Delivery To:</strong> ${data.fullName.trim()} (${data.phone.trim()})<br>
         ${fullAddress}
       `;
-      const waMsg = `Hi papperchk, I just placed order ${ordRef} for ${itemLines}. Total: ${fmt(totals.subtotal)}. Delivery: ${fullAddress}.`;
+      const waMsg = `Hi papperchk, I placed order ${ordRef} for ${itemLines}. Total: ${fmt(totals.grandTotal)} (Shipping ${shipLabel} to ${data.pincode.trim()}). Address: ${fullAddress}.`;
       $("#pcOrdWaLink").href = `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(waMsg)}`;
 
       cart = [];
@@ -623,7 +760,6 @@
     const ddBtn = $(".nav-drop-btn");
     if (ddWrap && ddBtn) {
       ddBtn.addEventListener("click", (e) => {
-        // Toggle on click for mobile & keyboard
         if (window.innerWidth <= 860 || e.detail === 0) {
           e.preventDefault();
           const open = ddWrap.classList.toggle("open");
@@ -638,7 +774,6 @@
       });
     }
 
-    // Ensure mobile menu toggle works cleanly on standalone product pages too
     const menuBtn = $("#menuBtn"), navLinks = $("#navLinks");
     if (menuBtn && navLinks && !menuBtn.dataset.bound) {
       menuBtn.dataset.bound = "1";
@@ -659,11 +794,12 @@
     const p = PRODUCTS[pid];
     if (!p) return;
 
-    // 1. Gallery & 2.4x Magnifier
+    // 1. Tactile 3D Gallery & 2.4x Magnifier
     const stage = $("#pdpStage");
     const mainImg = $("#pdpMainImg");
     const lens = $("#pdpLens");
     const capEl = $("#pdpCaption");
+    const viewPill = $("#pdpViewPill");
     const thumbs = $$(".pdp-thumb");
     const ZOOM = 2.4;
     const LENS_R = 85;
@@ -671,6 +807,8 @@
     function selectPhoto(idx) {
       const item = p.gallery[idx];
       if (!item || !mainImg) return;
+      if (stage) stage.classList.toggle("is-page", idx >= 2);
+      if (viewPill) viewPill.textContent = item.label;
       mainImg.style.opacity = "0.4";
       const pre = new Image();
       pre.src = item.src;
@@ -713,37 +851,141 @@
       stage.addEventListener("pointerleave", () => lens.classList.remove("active"));
     }
 
-    // 2. Quantity Selector: 1, 2, 3, 4, 5, 10, 25, 50 + Above 50 Bulk Callback
+    // 2. Quantity Dropdown (1..10, 10+, 50+) + Disable Add to Cart on 50+
     let selectedQty = 1;
-    const retailCtas = $("#pdpRetailCtas");
-    const bulkFormWrap = $("#pdpBulkCallbackWrap");
-    const subtotalNote = $("#pdpSubtotalNote");
+    let isBulk50Plus = false;
+    const qtySelect = $("#pdpQtySelect");
+    const qtyCustomInput = $("#pdpQtyCustom");
     const addBtn = $("#pdpAddCartBtn");
     const buyBtn = $("#pdpBuyNowBtn");
+    const bulkFormWrap = $("#pdpBulkCallbackWrap");
+    const subtotalNote = $("#pdpSubtotalNote");
 
-    function updateQtyTierUI(val) {
-      $$(".qty-tier-btn").forEach(b => b.classList.toggle("on", b.dataset.q === String(val)));
-      if (val === "50+") {
-        if (retailCtas) retailCtas.hidden = true;
-        if (bulkFormWrap) bulkFormWrap.hidden = false;
-        if (subtotalNote) subtotalNote.textContent = "Bulk pricing for orders above 50 units · Request a call back below";
-      } else {
-        selectedQty = parseInt(val, 10) || 1;
-        if (retailCtas) retailCtas.hidden = false;
-        if (bulkFormWrap) bulkFormWrap.hidden = true;
-        if (subtotalNote) {
-          subtotalNote.innerHTML = `Total for <b>${selectedQty} unit${selectedQty > 1 ? "s" : ""}</b>: <b>${fmt(p.price * selectedQty)}</b> (MRP <s>${fmt(p.mrp * selectedQty)}</s> · You save ${fmt((p.mrp - p.price) * selectedQty)})`;
-        }
+    // 3. Delivery PIN Code Estimator from Mumbai Ghatkopar
+    const pinInput = $("#pdpPinInput");
+    const pinBtn = $("#pdpPinCheckBtn");
+    const pinResult = $("#pdpPinResult");
+
+    function updatePinUI(explicitCheck = false) {
+      if (!pinInput || !pinResult) return;
+      const val = pinInput.value.trim();
+      if (!val) {
+        pinResult.className = "pin-result";
+        pinResult.innerHTML = `Dispatched from <b>Mumbai, Ghatkopar (400086)</b> · Enter your 6-digit delivery PIN code to estimate shipping fee &amp; delivery time (orders take up to 7 days).`;
+        return;
       }
+      const res = estimateDeliveryFromGhatkopar(val, isBulk50Plus ? 51 : selectedQty);
+      if (!res.valid) {
+        if (explicitCheck || val.length === 6) {
+          pinResult.className = "pin-result err";
+          pinResult.textContent = res.error;
+        }
+        return;
+      }
+      savePin(res.pin);
+      const feeText = res.shippingFee === 0 ? "FREE" : fmt(res.shippingFee);
+      const estProductTotal = p.price * selectedQty;
+      const estGrandTotal = estProductTotal + res.shippingFee;
+      pinResult.className = "pin-result ok";
+      pinResult.innerHTML = `
+        <strong>Delivering to ${res.pin} · ${res.zone}</strong><br>
+        Estimated Time: <b>${res.eta}</b><br>
+        Delivery Price from Mumbai Ghatkopar: <b>${feeText}</b> ${isBulk50Plus ? "(Custom quote for 50+)" : `· Est. Total: <b>${fmt(estGrandTotal)}</b> (${selectedQty} × ${fmt(p.price)} + ${feeText})`}
+      `;
     }
 
-    $$(".qty-tier-btn").forEach(b => b.addEventListener("click", () => updateQtyTierUI(b.dataset.q)));
-    updateQtyTierUI(1);
+    if (pinInput) {
+      const saved = getSavedPin();
+      if (saved) { pinInput.value = saved; updatePinUI(false); }
+      pinInput.addEventListener("input", () => { if (pinInput.value.trim().length === 6) updatePinUI(true); });
+      pinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); updatePinUI(true); } });
+    }
+    if (pinBtn) pinBtn.addEventListener("click", () => updatePinUI(true));
 
-    if (addBtn) addBtn.addEventListener("click", () => addToCart(pid, selectedQty, true));
-    if (buyBtn) buyBtn.addEventListener("click", () => { addToCart(pid, selectedQty, false); openCheckout(); });
+    function updateQtyState() {
+      if (!qtySelect) return;
+      const val = qtySelect.value;
 
-    // 3. Inline >50 Bulk Callback Form on PDP
+      if (val === "10+") {
+        if (qtyCustomInput) qtyCustomInput.hidden = false;
+        const n = parseInt(qtyCustomInput ? qtyCustomInput.value : "15", 10) || 11;
+        if (n > 50) {
+          isBulk50Plus = true;
+          selectedQty = n;
+        } else {
+          isBulk50Plus = false;
+          selectedQty = Math.max(11, n);
+        }
+      } else if (val === "50+") {
+        if (qtyCustomInput) qtyCustomInput.hidden = true;
+        isBulk50Plus = true;
+        selectedQty = 51;
+      } else {
+        if (qtyCustomInput) qtyCustomInput.hidden = true;
+        isBulk50Plus = false;
+        selectedQty = parseInt(val, 10) || 1;
+      }
+
+      if (isBulk50Plus) {
+        if (addBtn) {
+          addBtn.disabled = true;
+          addBtn.classList.add("is-disabled");
+          addBtn.textContent = "Add to Cart (Disabled for 50+)";
+        }
+        if (buyBtn) {
+          buyBtn.textContent = "Request Call Back";
+        }
+        if (bulkFormWrap) {
+          bulkFormWrap.hidden = false;
+          const bulkQtyField = bulkFormWrap.querySelector('input[name="qty"]');
+          if (bulkQtyField && val === "10+") bulkQtyField.value = String(selectedQty);
+        }
+        if (subtotalNote) {
+          subtotalNote.textContent = "Above 50 units: Add to Cart disabled · Request Call Back below";
+        }
+      } else {
+        if (addBtn) {
+          addBtn.disabled = false;
+          addBtn.classList.remove("is-disabled");
+          addBtn.textContent = "Add to Cart";
+        }
+        if (buyBtn) {
+          buyBtn.textContent = "Buy Now · Checkout";
+        }
+        if (bulkFormWrap) bulkFormWrap.hidden = true;
+        if (subtotalNote) {
+          subtotalNote.innerHTML = `Total: <b>${fmt(p.price * selectedQty)}</b> (MRP <s>${fmt(p.mrp * selectedQty)}</s> · Save ${fmt((p.mrp - p.price) * selectedQty)})`;
+        }
+      }
+      updatePinUI(false);
+    }
+
+    if (qtySelect) qtySelect.addEventListener("change", updateQtyState);
+    if (qtyCustomInput) qtyCustomInput.addEventListener("input", updateQtyState);
+    updateQtyState();
+
+    if (addBtn) {
+      addBtn.addEventListener("click", () => {
+        if (isBulk50Plus || addBtn.disabled) return;
+        addToCart(pid, selectedQty, true);
+      });
+    }
+    if (buyBtn) {
+      buyBtn.addEventListener("click", () => {
+        if (isBulk50Plus) {
+          if (bulkFormWrap) {
+            bulkFormWrap.hidden = false;
+            bulkFormWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            bulkFormWrap.querySelector('input[name="name"]')?.focus();
+          }
+          return;
+        }
+        addToCart(pid, selectedQty, false);
+        openCheckout();
+      });
+    }
+
+    // 4. Inline >50 Bulk Callback Form on PDP
     const bulkForm = $("#pdpBulkCbForm");
     if (bulkForm) {
       bulkForm.addEventListener("submit", async (e) => {
@@ -781,7 +1023,7 @@
       });
     }
 
-    // 4. Inline Customisation Request Call Back Toggle + Form on PDP
+    // 5. Inline Customisation Request Call Back Toggle + Form on PDP
     const toggleCustBtn = $("#pdpToggleCustomBtn");
     const custWrap = $("#pdpCustomCallbackWrap");
     if (toggleCustBtn && custWrap) {
@@ -837,5 +1079,5 @@
     initPDP();
   });
 
-  window.PapperchkStore = { addToCart, openCartDrawer, openCheckout, openCallbackModal };
+  window.PapperchkStore = { addToCart, openCartDrawer, openCheckout, openCallbackModal, estimateDeliveryFromGhatkopar };
 })();
