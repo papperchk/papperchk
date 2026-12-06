@@ -228,10 +228,7 @@
               <div>
                 <p class="chk-section-title" style="margin-top:6px;">2. Payment Method</p>
                 <div class="pay-methods" id="pcPayMethods">
-                  <button type="button" class="pay-opt on" data-pay="UPI">📱 UPI (GPay / PhonePe)</button>
-                  <button type="button" class="pay-opt" data-pay="Card">💳 Credit / Debit Card</button>
-                  <button type="button" class="pay-opt" data-pay="NetBanking">🏦 Net Banking</button>
-                  <button type="button" class="pay-opt" data-pay="COD">📦 Cash on Delivery</button>
+                  <button type="button" class="pay-opt on" data-pay="UPI">📱 UPI (GPay / PhonePe / Paytm / BHIM)</button>
                 </div>
               </div>
 
@@ -392,31 +389,11 @@
   function renderPaymentFields() {
     const box = $("#pcPayDetails");
     if (!box) return;
-    if (selectedPayment === "UPI") {
-      box.innerHTML = `
-        <label class="field"><span>Enter your UPI ID (GPay / PhonePe / Paytm / BHIM) *</span>
-          <input name="upiId" required placeholder="yourname@okicici or 98XXXXXXXX@upi">
-        </label>
-        <p style="font-size:12px;color:#5c5247;margin:0;">Instant UPI verification link &amp; order receipt will follow confirmation.</p>`;
-    } else if (selectedPayment === "Card") {
-      box.innerHTML = `
-        <label class="field"><span>Card Number *</span><input name="cardNumber" required maxlength="19" placeholder="XXXX XXXX XXXX XXXX" inputmode="numeric"></label>
-        <div class="chk-row-2">
-          <label class="field"><span>Expiry (MM/YY) *</span><input name="cardExpiry" required maxlength="5" placeholder="08/29"></label>
-          <label class="field"><span>CVV *</span><input name="cardCvv" required maxlength="4" placeholder="123" type="password" inputmode="numeric"></label>
-        </div>`;
-    } else if (selectedPayment === "NetBanking") {
-      box.innerHTML = `
-        <label class="field"><span>Select Your Bank *</span>
-          <select name="bankName" required>
-            <option value="">Choose Bank</option>
-            <option>HDFC Bank</option><option>ICICI Bank</option><option>State Bank of India (SBI)</option>
-            <option>Axis Bank</option><option>Kotak Mahindra Bank</option><option>Other Bank</option>
-          </select>
-        </label>`;
-    } else {
-      box.innerHTML = `<p style="margin:0;color:#2f5425;font-weight:600;">Pay via Cash or UPI QR to the courier upon delivery.</p>`;
-    }
+    box.innerHTML = `
+      <label class="field"><span>Enter your UPI ID (GPay / PhonePe / Paytm / BHIM) *</span>
+        <input name="upiId" required placeholder="yourname@okicici or 98XXXXXXXX@upi">
+      </label>
+      <p style="font-size:12px;color:#5c5247;margin:0;">Instant UPI verification link &amp; order receipt will follow confirmation.</p>`;
   }
 
   function refreshCheckoutPinTotals(pinVal) {
@@ -654,14 +631,8 @@
       if (!data.addressLine1?.trim() || !data.city?.trim() || !data.state?.trim() || !/^[1-8][0-9]{5}$/.test((data.pincode || "").trim())) {
         errEl.textContent = "Please complete your full delivery address and valid 6-digit PIN code."; errEl.style.display = "block"; return;
       }
-      if (selectedPayment === "UPI" && !(data.upiId || "").includes("@")) {
+      if (!(data.upiId || "").includes("@")) {
         errEl.textContent = "Please enter a valid UPI ID (example: name@okaxis)."; errEl.style.display = "block"; return;
-      }
-      if (selectedPayment === "Card" && ((data.cardNumber || "").replace(/\D/g, "").length < 12 || !data.cardExpiry || !data.cardCvv)) {
-        errEl.textContent = "Please complete your card number, expiry, and CVV."; errEl.style.display = "block"; return;
-      }
-      if (selectedPayment === "NetBanking" && !data.bankName) {
-        errEl.textContent = "Please select your bank for Net Banking."; errEl.style.display = "block"; return;
       }
 
       errEl.style.display = "none";
