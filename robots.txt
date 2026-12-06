@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://papperchk.com/sitemap.xml
