@@ -75,7 +75,7 @@
   --sans:"Avenir Next","Montserrat","Lato","Helvetica Neue",sans-serif;
   --hand:"Bradley Hand","Segoe Print","Snell Roundhand",cursive;
   --line:rgba(17,17,17,.085);
-  --r-lg:32px;--r-md:22px;--r-sm:14px;
+  --r-lg:12px;--r-md:8px;--r-sm:6px;
   --shadow:0 1px 3px rgba(17,17,17,.04),0 12px 32px -14px rgba(17,17,17,.12);
   --pad:clamp(18px,4.5vw,64px);
   --ease:cubic-bezier(.22,.8,.2,1);
@@ -98,7 +98,7 @@ h2 em,h1 em,h3 em{color:var(--mocha);font-style:italic}
 .lede{font-size:clamp(15.5px,1.15vw,17.5px);max-width:56ch;color:#4a4540}
 
 /* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 26px;font-size:14px;font-weight:600;letter-spacing:.01em;text-decoration:none;border:1.5px solid var(--char);border-radius:999px;transition:background .35s var(--ease),color .35s var(--ease),transform .35s var(--ease),box-shadow .35s var(--ease)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;font-size:13.5px;font-weight:600;letter-spacing:.02em;text-decoration:none;border:1.5px solid var(--char);border-radius:6px;transition:background .35s var(--ease),color .35s var(--ease),transform .35s var(--ease),box-shadow .35s var(--ease)}
 .btn-solid{background:var(--char);color:var(--ivory)}
 .btn-solid:hover{background:var(--black);transform:translateY(-2px);box-shadow:0 12px 24px -12px rgba(17,17,17,.55)}
 .btn-line:hover{background:var(--char);color:var(--ivory)}
@@ -230,9 +230,9 @@ textarea{resize:vertical}
 .spread::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:30px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(17,17,17,.1) 48%,rgba(17,17,17,.14) 50%,rgba(17,17,17,.1) 52%,transparent)}
 .page{padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
 /* collection + audiences */
-.collection{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);margin:0 var(--pad);margin-top:12px;padding:clamp(30px,3.5vw,48px) clamp(18px,3vw,36px)}
-.aud-bar{display:inline-flex;flex-wrap:nowrap;gap:4px;padding:5px;background:var(--ivory);border:1px solid var(--line);border-radius:999px;margin-bottom:18px;max-width:100%;overflow-x:auto}
-.aud-bar button{padding:8px 16px;border-radius:999px;font-size:13.5px;font-weight:600;white-space:nowrap;transition:background .25s var(--ease),color .25s}
+.collection{background:#FFFFFF;border:0;border-top:1px solid var(--line);border-radius:0;margin:0;margin-top:8px;padding:clamp(32px,4vw,52px) var(--pad)}
+.aud-bar{display:inline-flex;flex-wrap:nowrap;gap:8px;padding:0;background:transparent;border:0;border-radius:0;margin-bottom:18px;max-width:100%;overflow-x:auto}
+.aud-bar button{padding:8px 16px;border-radius:4px;border:1px solid rgba(17,17,17,.16);background:#FFFFFF;font-size:13px;font-weight:600;white-space:nowrap;transition:all .2s var(--ease)}
 .aud-bar button:hover{background:rgba(17,17,17,.06)}
 .aud-bar button.on{background:var(--char);color:var(--ivory)}
 .aud-copy{max-width:680px;margin-bottom:22px;transition:opacity .25s}
@@ -240,7 +240,7 @@ textarea{resize:vertical}
 .aud-copy h3{font-size:clamp(20px,2vw,26px);margin-bottom:4px}
 .aud-copy p{color:#4a4540}
 .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
-.prod{grid-column:span 2;background:var(--ivory);border:1px solid rgba(17,17,17,.07);border-radius:var(--r-lg);overflow:hidden;display:flex;flex-direction:column;transition:transform .5s var(--ease),box-shadow .5s var(--ease),opacity .4s;outline:none;animation:fadeUp .5s var(--ease)}
+.prod{grid-column:span 2;background:#FFFFFF;border:1px solid rgba(17,17,17,.09);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;transition:transform .5s var(--ease),box-shadow .5s var(--ease),opacity .4s;outline:none;animation:fadeUp .5s var(--ease)}
 .prod:hover,.prod:focus-visible{transform:translateY(-4px);box-shadow:0 26px 50px -28px rgba(36,35,33,.45)}
 .prod.hide{display:none}
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}}
@@ -249,7 +249,7 @@ textarea{resize:vertical}
 .prod.feature .prod-art{flex:1.15;min-height:380px}
 .prod.feature .prod-body{flex:1;justify-content:center;padding:clamp(28px,4vw,56px)}
 .prod.feature h3{font-size:clamp(30px,3vw,42px)}
-.prod-art{position:relative;height:235px;margin:10px;border-radius:20px;background:radial-gradient(90% 80% at 50% 30%,#F3F4F6,#E8EAEE);perspective:1200px;overflow:hidden}
+.prod-art{position:relative;height:220px;margin:0;border-radius:8px 8px 0 0;background:#F7F7F7;border-bottom:1px solid rgba(17,17,17,.06);perspective:1200px;overflow:hidden}
 .peek{position:absolute;left:18px;bottom:14px;font-family:var(--hand);font-size:15px;color:var(--mocha);transition:opacity .4s}
 .prod:hover .peek,.prod.open .peek{opacity:0}
 .prod-body{padding:14px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
@@ -1010,10 +1010,13 @@ textarea{resize:vertical}
   width: 100% !important;
 }
 .prod.feature .prod-art {
-  flex: 0.95 !important;
-  min-height: 280px !important;
+  flex: 0.92 !important;
+  min-height: 270px !important;
   height: auto !important;
-  margin: 12px !important;
+  margin: 0 !important;
+  border-radius: 8px 0 0 8px !important;
+  border-bottom: 0 !important;
+  border-right: 1px solid rgba(17,17,17,.06) !important;
   order: 1 !important; /* Left: 3D interactive book image */
 }
 .prod.feature .prod-body {
@@ -1115,7 +1118,7 @@ textarea{resize:vertical}
   font-size: 13px !important;
   font-weight: 600 !important;
   white-space: nowrap !important;
-  border-radius: 999px !important;
+  border-radius: 6px !important;
   border-width: 1.5px !important;
   line-height: 1 !important;
   text-decoration: none !important;
@@ -1161,6 +1164,7 @@ p.hand {
 </head>
 <body>
 <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+<div class="top-announce">Christmas Sale Is Live <span>·</span> 2027 Planners ₹1,800 <span>·</span> Desk Calendar ₹380 <span>·</span> TODO Pad ₹280</div>
 
 <header class="nav-wrap">
   <div class="nav" id="nav">
@@ -1197,89 +1201,36 @@ p.hand {
 
 <main id="top">
 
-<!-- HERO: COMPACT CHRISTMAS OFFER BANNER + PRODUCT SHOWCASE -->
-<section class="hero-ecom" aria-labelledby="heroTitle">
-  <div class="hero-ecom-copy">
-    <div class="xmas-pill">
-      <span class="xmas-dot" aria-hidden="true"></span>
-      <span>We are open for Christmas Sale · Festive Offers Live</span>
+<!-- HERO: 50/50 EDITORIAL SPLIT CHRISTMAS HERO (7mm x Odd Giraffe Style) -->
+<section class="hero-split" aria-labelledby="heroTitle">
+  <div class="hero-split-frame">
+    <div class="hero-visual">
+      <div class="hero-collage">
+        <a href="universal-planner.html" class="hero-shot shot-planner">
+          <img src="images/hero/universal.jpg" alt="The Universal Planner 2027" fetchpriority="high" decoding="async">
+          <span class="hero-shot-lbl">Planners · ₹1,800</span>
+        </a>
+        <a href="desk-calendar.html" class="hero-shot shot-calendar">
+          <img src="images/hero/desk-calendar.jpg" alt="The 2027 Desk Calendar" fetchpriority="high" decoding="async">
+          <span class="hero-shot-lbl">Desk Calendar · ₹380</span>
+        </a>
+        <a href="todo-notepad.html" class="hero-shot shot-todo">
+          <img src="images/hero/todo-notepad.jpg" alt="TODO Daily List Notepad" fetchpriority="high" decoding="async">
+          <span class="hero-shot-lbl">TODO Pad · ₹280</span>
+        </a>
+      </div>
     </div>
-    <h1 id="heroTitle">Thoughtful planners &amp; <em>desk stationery</em> for 2027.</h1>
-    <p class="hero-ecom-lead">Shop Christmas offers across our role-based A5 Hardbound Planners (<strong>₹1,800</strong>), Architectural 2027 Desk Calendars (<strong>₹380</strong>), and TODO Daily List Notepads (<strong>₹280</strong>).</p>
-    <div class="hero-ecom-ctas">
-      <a href="#collection" data-nav-filter="planners" class="btn btn-solid btn-sm">Shop Planners</a>
-      <a href="#collection" data-nav-filter="desk" class="btn btn-line btn-sm">Shop Desk Stationery</a>
+
+    <div class="hero-panel">
+      <span class="hero-eyebrow">Christmas Offer · 2027 Edition</span>
+      <h1 id="heroTitle">Daily clarity, <em>gifted well.</em></h1>
+      <p class="hero-panel-sub">We are open for Christmas orders across role-based 2027 planners, monthly desk calendars, and daily TODO pads — ready to ship across India or brand for your team.</p>
+      <div class="hero-panel-ctas">
+        <a href="#collection" data-nav-filter="planners" class="btn-hero-ghost">Shop Planners &rsaquo;</a>
+        <a href="#collection" data-nav-filter="desk" class="btn-hero-light">Desk Stationery</a>
+      </div>
+      <p class="hero-panel-foot">Up to 24% festive savings · UPI instant checkout · Custom logo offered</p>
     </div>
-    <div class="hero-ecom-trust">
-      <span><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10l3 3 7-7"/></svg> UPI Instant Checkout</span>
-      <span><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10l3 3 7-7"/></svg> Shipped Across India</span>
-      <span><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10l3 3 7-7"/></svg> Customisation Offered</span>
-    </div>
-  </div>
-
-  <div class="bento-showcase" aria-label="papperchk Christmas collection">
-    <a href="universal-planner.html" class="bento-card">
-      <div class="bento-thumb">
-        <span class="bento-badge xmas">10% OFF</span>
-        <img src="images/hero/universal.jpg" alt="The Universal Planner 2027" fetchpriority="high" decoding="async">
-      </div>
-      <div class="bento-meta">
-        <div><span class="bento-meta-title">Universal Planner</span><span class="bento-meta-sub">A5 · 250 Pages</span></div>
-        <span class="bento-price">₹1,800</span>
-      </div>
-    </a>
-
-    <a href="desk-calendar.html" class="bento-card">
-      <div class="bento-thumb">
-        <span class="bento-badge">24% OFF</span>
-        <img src="images/hero/desk-calendar.jpg" alt="The 2027 Desk Calendar" fetchpriority="high" decoding="async">
-      </div>
-      <div class="bento-meta">
-        <div><span class="bento-meta-title">2027 Desk Calendar</span><span class="bento-meta-sub">12-Month Easel</span></div>
-        <span class="bento-price">₹380</span>
-      </div>
-    </a>
-
-    <a href="todo-notepad.html" class="bento-card">
-      <div class="bento-thumb">
-        <span class="bento-badge">20% OFF</span>
-        <img src="images/hero/todo-notepad.jpg" alt="TODO Daily List Notepad" fetchpriority="high" decoding="async">
-      </div>
-      <div class="bento-meta">
-        <div><span class="bento-meta-title">TODO Daily Pad</span><span class="bento-meta-sub">Top-Spiral Pad</span></div>
-        <span class="bento-price">₹280</span>
-      </div>
-    </a>
-
-    <a href="c-suite-strategy-journal.html" class="bento-card">
-      <div class="bento-thumb">
-        <img src="images/hero/csuite.jpg" alt="The C-Suite Strategy Journal" decoding="async">
-      </div>
-      <div class="bento-meta">
-        <div><span class="bento-meta-title">C-Suite Journal</span><span class="bento-meta-sub">Executive Edition</span></div>
-        <span class="bento-price">₹1,800</span>
-      </div>
-    </a>
-
-    <a href="startup-notebook.html" class="bento-card">
-      <div class="bento-thumb">
-        <img src="images/hero/startup.jpg" alt="The Startup Notebook" decoding="async">
-      </div>
-      <div class="bento-meta">
-        <div><span class="bento-meta-title">Startup Notebook</span><span class="bento-meta-sub">Founder Edition</span></div>
-        <span class="bento-price">₹1,800</span>
-      </div>
-    </a>
-
-    <a href="event-planner.html" class="bento-card">
-      <div class="bento-thumb">
-        <img src="images/hero/event.jpg" alt="The Event Planner" decoding="async">
-      </div>
-      <div class="bento-meta">
-        <div><span class="bento-meta-title">Event Planner</span><span class="bento-meta-sub">Production &amp; Teams</span></div>
-        <span class="bento-price">₹1,800</span>
-      </div>
-    </a>
   </div>
 </section>
 

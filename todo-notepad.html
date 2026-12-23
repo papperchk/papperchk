@@ -80,7 +80,7 @@
   --sans:"Avenir Next","Montserrat","Lato","Helvetica Neue",sans-serif;
   --hand:"Bradley Hand","Segoe Print","Snell Roundhand",cursive;
   --line:rgba(17,17,17,.09);
-  --r-lg:32px;--r-md:22px;--r-sm:14px;
+  --r-lg:12px;--r-md:10px;--r-sm:6px;
   --shadow:0 1px 2px rgba(17,17,17,.04),0 12px 32px -14px rgba(17,17,17,.14);
   --pad:clamp(18px,4.5vw,64px);
   --ease:cubic-bezier(.22,.8,.2,1);
@@ -96,7 +96,7 @@ h2 em,h1 em,h3 em{color:#174937;font-style:italic}
 .kicker{font-family:var(--hand);font-size:19px;color:#174937;margin-bottom:8px;display:inline-flex;align-items:center;gap:10px}
 .kicker::before{content:"";width:22px;height:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 8'%3E%3Cpath d='M1 5c3-4 5 2 8-1s5-3 7 0 4 1 5-1' fill='none' stroke='%23174937' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/contain}
 .tiny{font-size:12px;color:var(--mocha);margin-top:8px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 24px;font-size:14px;font-weight:600;letter-spacing:.01em;text-decoration:none;border:1.5px solid var(--char);border-radius:999px;transition:background .3s var(--ease),color .3s var(--ease),transform .3s var(--ease),box-shadow .3s var(--ease)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 24px;font-size:14px;font-weight:600;letter-spacing:.01em;text-decoration:none;border:1.5px solid var(--char);border-radius:6px;transition:background .3s var(--ease),color .3s var(--ease),transform .3s var(--ease),box-shadow .3s var(--ease)}
 .btn-solid{background:var(--char);color:#FFFFFF}
 .btn-solid:hover{background:var(--black);transform:translateY(-2px);box-shadow:0 12px 24px -12px rgba(17,17,17,.45)}
 .btn-line:hover{background:var(--char);color:#FFFFFF}
@@ -112,13 +112,13 @@ select{appearance:none;-webkit-appearance:none;background:var(--paper) url("data
 
 /* nav & logo */
 .nav-wrap{position:sticky;top:0;z-index:50;padding:14px var(--pad) 0}
-.nav{display:flex;align-items:center;gap:20px;padding:10px 12px 10px 22px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:999px;transition:box-shadow .4s}
+.nav{display:flex;align-items:center;gap:20px;padding:10px 12px 10px 22px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:6px;transition:box-shadow .4s}
 .logo{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:-.02em;text-decoration:none;line-height:1;color:#000000 !important;display:inline-flex !important;flex-direction:row !important;align-items:center !important;gap:11px !important}
 .logo .brand-logo-mark{height:32px;width:auto;display:block;flex-shrink:0;object-fit:contain}
 .logo .brand-name{display:flex;flex-direction:column;line-height:1;color:#000000 !important}
 .logo small{font-family:var(--sans);font-size:8px;letter-spacing:.3em;text-transform:uppercase;font-weight:600;margin-top:4px;color:#333333 !important}
 .nav-links{display:flex;gap:4px;margin-left:auto;align-items:center}
-.nav-links>a{font-size:14px;text-decoration:none;padding:8px 14px;border-radius:999px;transition:background .3s}
+.nav-links>a{font-size:14px;text-decoration:none;padding:8px 14px;border-radius:6px;transition:background .3s}
 .nav-links>a:hover,.nav-links>a.active{background:rgba(17,17,17,.06)}
 .menu-btn{display:none;width:42px;height:42px;flex-direction:column;justify-content:center;align-items:center;gap:6px;border-radius:50%;background:var(--char)}
 .menu-btn span{display:block;width:16px;height:1.5px;background:#FFFFFF}
@@ -132,7 +132,7 @@ select{appearance:none;-webkit-appearance:none;background:var(--paper) url("data
 
 /* footer */
 .footer{background:var(--black);color:#FFFFFF;padding:52px var(--pad) 92px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:32px 48px;align-items:start;border-radius:var(--r-lg) var(--r-lg) 0 0}
-.footer .logo{background:#FFFFFF;padding:8px 20px;border-radius:999px;display:inline-flex !important;align-items:center !important;gap:11px !important;box-shadow:0 4px 16px rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.12);width:fit-content;color:#000000 !important}
+.footer .logo{background:#FFFFFF;padding:8px 20px;border-radius:6px;display:inline-flex !important;align-items:center !important;gap:11px !important;box-shadow:0 4px 16px rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.12);width:fit-content;color:#000000 !important}
 .footer p{font-family:var(--serif);font-size:20px;font-style:italic}
 .footer .tiny{color:#9CA3AF;font-family:var(--sans);font-style:normal;margin:0}
 .ft-about{font-family:var(--sans)!important;font-style:normal!important;font-size:14px!important;color:#9CA3AF;max-width:52ch;margin-top:18px;line-height:1.6}
@@ -145,7 +145,7 @@ select{appearance:none;-webkit-appearance:none;background:var(--paper) url("data
 @media (max-width:600px){.footer{grid-template-columns:minmax(0,1fr)}}
 
 /* whatsapp */
-.wa{position:fixed;right:20px;bottom:24px;z-index:70;display:flex;align-items:center;gap:10px;background:var(--char);color:#FFFFFF;text-decoration:none;padding:7px 18px 7px 7px;border-radius:999px;box-shadow:0 14px 30px -10px rgba(17,17,17,.45);font-size:13px;transition:transform .3s var(--ease)}
+.wa{position:fixed;right:20px;bottom:24px;z-index:70;display:flex;align-items:center;gap:10px;background:var(--char);color:#FFFFFF;text-decoration:none;padding:7px 18px 7px 7px;border-radius:6px;box-shadow:0 14px 30px -10px rgba(17,17,17,.45);font-size:13px;transition:transform .3s var(--ease)}
 .wa:hover{transform:translateY(-3px)}
 .wa-dot{width:34px;height:34px;border-radius:50%;background:#FFFFFF;color:var(--char);display:grid;place-items:center;flex:none}
 @media (max-width:600px){.wa-txt{display:none}.wa{padding:7px}}
@@ -153,6 +153,7 @@ select{appearance:none;-webkit-appearance:none;background:var(--paper) url("data
 <link rel="stylesheet" href="store.css">
 </head>
 <body>
+<div class="top-announce">Christmas Sale Is Live <span>·</span> 2027 Planners ₹1,800 <span>·</span> Desk Calendar ₹380 <span>·</span> TODO Pad ₹280</div>
 
 <header class="nav-wrap">
   <div class="nav" id="nav">
