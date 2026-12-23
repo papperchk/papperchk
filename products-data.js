@@ -18,11 +18,13 @@ window.PAPPERCHK_CONFIG = {
 window.PAPPERCHK_PRODUCTS = {
   universal: {
     id: "universal",
+    category: "planners",
     slug: "universal-planner.html",
     name: "The Universal Planner",
     fullTitle: "The Universal Planner 2027",
     tag: "Daily Productivity · All Roles",
     tagline: "Small steps, big progress. One daily spread for every role.",
+    specSummary: "A5 · Hard Bound · 250 Pages",
     mrp: 2000,
     price: 1800,
     thumb: "images/planners/universal/front-cover.jpg",
@@ -35,11 +37,13 @@ window.PAPPERCHK_PRODUCTS = {
   },
   csuite: {
     id: "csuite",
+    category: "planners",
     slug: "c-suite-strategy-journal.html",
     name: "The C-Suite Strategy Journal",
     fullTitle: "The C-Suite Strategy Journal 2027",
     tag: "Leadership · Executive Strategy",
     tagline: "Decide, delegate and lead. One page to think, one page to move people.",
+    specSummary: "A5 · Hard Bound · 250 Pages",
     mrp: 2000,
     price: 1800,
     thumb: "images/planners/csuite/front-cover.jpg",
@@ -52,11 +56,13 @@ window.PAPPERCHK_PRODUCTS = {
   },
   startup: {
     id: "startup",
+    category: "planners",
     slug: "startup-notebook.html",
     name: "The Startup Notebook, Founder Edition",
     fullTitle: "The Startup Notebook, Founder Edition 2027",
     tag: "Founders · Startup Teams",
     tagline: "Ideas into reality. From first idea to first customer, and every sprint in between.",
+    specSummary: "A5 · Hard Bound · 250 Pages",
     mrp: 2000,
     price: 1800,
     thumb: "images/planners/startup/front-cover.jpg",
@@ -76,11 +82,13 @@ window.PAPPERCHK_PRODUCTS = {
   },
   event: {
     id: "event",
+    category: "planners",
     slug: "event-planner.html",
     name: "The Event Planner",
     fullTitle: "The Event Planner 2027",
     tag: "Event Agencies · Planners · Stylists",
     tagline: "Plan, coordinate, celebrate. From the first idea to the final toast.",
+    specSummary: "A5 · Hard Bound · 250 Pages",
     mrp: 2000,
     price: 1800,
     thumb: "images/planners/event/front-cover.jpg",
@@ -89,6 +97,39 @@ window.PAPPERCHK_PRODUCTS = {
       { src: "images/planners/event/back-cover.jpg", label: "Back Cover", caption: "Back Cover — Plan, Coordinate, Celebrate" },
       { src: "images/planners/event/event-details.jpg", label: "Event Details", caption: "Inside Left: Event Brief, Venue, Guests & Contacts Directory" },
       { src: "images/planners/event/tasks.jpg", label: "Tasks & Notes", caption: "Inside Right: Tasks with Due Dates & Check-in Notes" }
+    ]
+  },
+  "desk-calendar": {
+    id: "desk-calendar",
+    category: "calendars",
+    slug: "desk-calendar.html",
+    name: "The 2027 Desk Calendar",
+    fullTitle: "The 2027 Architectural Desk Calendar",
+    tag: "Desk Stand · 12 Monthly Spreads",
+    tagline: "Stand-up wire-bound 2027 desk easel with monthly Bauhaus art, holidays, and notes.",
+    specSummary: "Wire-Bound Easel · 12 Months 2027",
+    mrp: 500,
+    price: 380,
+    thumb: "images/catalog/desk-calendar.jpg",
+    gallery: [
+      { src: "images/catalog/desk-calendar.jpg", label: "Front Easel", caption: "2027 Architectural Desk Calendar — Bauhaus Artwork, Holiday Markers & Notes" }
+    ]
+  },
+  "todo-notepad": {
+    id: "todo-notepad",
+    category: "notepads",
+    slug: "todo-notepad.html",
+    name: "The TODO Daily List Notepad",
+    fullTitle: "The TODO Daily List Top-Spiral Notepad",
+    tag: "Daily Focus · Top-Spiral Pad",
+    tagline: "Tall desk checklist pad with numbered dividers, Top 3 Priorities, 14 tasks & notes.",
+    specSummary: "Top-Spiral Pad · Priority & Task Tracker",
+    mrp: 350,
+    price: 280,
+    thumb: "images/catalog/todo-notepad-cover.jpg",
+    gallery: [
+      { src: "images/catalog/todo-notepad-cover.jpg", label: "Front Cover", caption: "TODO Daily List Notepad — Deep Navy Matte Cover & Numbered Dividers" },
+      { src: "images/catalog/todo-notepad-inside.jpg", label: "Daily Sheet", caption: "Inside Sheet: Date, Day Circles, Top 3 Priorities, 14 Task Checkboxes & Notes" }
     ]
   }
 };

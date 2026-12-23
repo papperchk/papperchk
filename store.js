@@ -311,7 +311,7 @@
       listEl.innerHTML = `
         <div class="cart-empty">
           <p style="font-family:var(--serif);font-size:24px;color:var(--char);">Your cart is empty.</p>
-          <p style="font-size:14px;">Explore our A5 hard bound 250-page planners — currently <strong>₹1,800</strong> (MRP ₹2,000).</p>
+          <p style="font-size:14px;">Explore our 2027 Planners, Architectural Desk Calendar &amp; TODO Daily List Notepad.</p>
           <a href="universal-planner.html" class="btn btn-solid btn-sm">Shop The Universal Planner</a>
         </div>`;
       return;
@@ -330,7 +330,7 @@
           <img src="${p.thumb}" alt="${p.name}">
           <div class="cart-item-info">
             <strong><a href="${p.slug}" style="text-decoration:none;">${p.name}</a></strong>
-            <span class="cart-item-meta">A5 · Hard Bound · 250 Pages · ${fmt(p.price)} each <s style="opacity:.6;">${fmt(p.mrp)}</s></span>
+            <span class="cart-item-meta">${p.specSummary || "A5 · Hard Bound · 250 Pages"} · ${fmt(p.price)} each <s style="opacity:.6;">${fmt(p.mrp)}</s></span>
             <div class="cart-item-row">
               <div class="qty-stepper">
                 <button type="button" class="pc-qty-dec" data-id="${p.id}" aria-label="Decrease quantity">−</button>
